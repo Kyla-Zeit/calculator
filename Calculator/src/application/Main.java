@@ -123,7 +123,11 @@ public class Main extends Application
     {
         try {
             double result = evaluateExpression(currentInput);
-            display.setText(Double.toString(result));
+            if (Double.isInfinite(result) || Double.isNaN(result)) {
+                display.setText("Error");
+            } else {
+                display.setText(formatResult(result));
+            }
             isNewInput = true;
         } catch (ArithmeticException | IllegalArgumentException ex) 
         {
@@ -136,7 +140,7 @@ public class Main extends Application
     {
     	 try 
     	 {
-    	        double operand = Double.parseDouble(currentInput);
+    	        double operand = evaluateExpression(currentInput);
     	        if (operand < 0) 
     	        {
     	            display.setText("Error");
@@ -146,7 +150,7 @@ public class Main extends Application
     	            display.setText(formatResult(result));
     	            isNewInput = true;
     	        }
-    	    } catch (NumberFormatException ex) 
+    	    } catch (IllegalArgumentException ex) 
     	 {
     	        display.setText("Error");
     	        isNewInput = true;
@@ -157,11 +161,11 @@ public class Main extends Application
     {
     	 try 
     	 {
-    	        double operand = Double.parseDouble(currentInput);
+    	        double operand = evaluateExpression(currentInput);
     	        double result = Math.pow(operand, 2);
     	        display.setText(formatResult(result));
     	        isNewInput = true;
-    	    } catch (NumberFormatException ex) 
+    	    } catch (IllegalArgumentException ex) 
     	 {
     	        display.setText("Error");
     	        isNewInput = true;
@@ -172,7 +176,7 @@ public class Main extends Application
     {
         try 
         {
-            double operand = Double.parseDouble(currentInput);
+            double operand = evaluateExpression(currentInput);
             if (operand == 0) 
             {
                 display.setText("Error");
@@ -182,7 +186,7 @@ public class Main extends Application
                 display.setText(formatResult(result));
                 isNewInput = true;
             }
-        } catch (NumberFormatException ex) 
+        } catch (IllegalArgumentException ex) 
         {
             display.setText("Error");
             isNewInput = true;
@@ -193,11 +197,11 @@ public class Main extends Application
     {
         try 
         {
-            double radians = Math.toRadians(Double.parseDouble(currentInput));
+            double radians = Math.toRadians(evaluateExpression(currentInput));
             double result = Math.sin(radians);
             display.setText(formatResult(result));
             isNewInput = true;
-        } catch (NumberFormatException ex) 
+        } catch (IllegalArgumentException ex) 
         {
             display.setText("Error");
             isNewInput = true;
@@ -208,11 +212,11 @@ public class Main extends Application
     {
         try 
         {
-            double radians = Math.toRadians(Double.parseDouble(currentInput));
+            double radians = Math.toRadians(evaluateExpression(currentInput));
             double result = Math.cos(radians);
             display.setText(formatResult(result));
             isNewInput = true;
-        } catch (NumberFormatException ex) 
+        } catch (IllegalArgumentException ex) 
         {
             display.setText("Error");
             isNewInput = true;
@@ -223,11 +227,11 @@ public class Main extends Application
     {
         try 
         {
-            double radians = Math.toRadians(Double.parseDouble(currentInput));
+            double radians = Math.toRadians(evaluateExpression(currentInput));
             double result = Math.tan(radians);
             display.setText(formatResult(result));
             isNewInput = true;
-        } catch (NumberFormatException ex) 
+        } catch (IllegalArgumentException ex) 
         {
             display.setText("Error");
             isNewInput = true;
@@ -239,10 +243,13 @@ public class Main extends Application
         return result % 1 == 0 ? String.format("%.0f", result) : String.valueOf(result);
     }
 
-    private void clearEntry() 
+    private void clearEntry()
     {
-    	currentInput = "";
-        display.setText("");
+        // CE deletes the last character entered.
+        if (!currentInput.isEmpty()) {
+            currentInput = currentInput.substring(0, currentInput.length() - 1);
+        }
+        display.setText(currentInput);
     }
 
     private void clearAll() 
